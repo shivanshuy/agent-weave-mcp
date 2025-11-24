@@ -76,15 +76,23 @@ http://localhost:9091/mcp
 
 Send a POST request to `http://localhost:9091/mcp` with the following JSON body:
 
+**Request Headers:**
+- `Accept: application/json, text/event-stream`
+- `Content-Type: application/json`
+
+**Request Payload:**
 ```json
 {
-  "jsonrpc": "2.0",
   "method": "tools/call",
-  "id": "1",
   "params": {
     "name": "hello",
-    "arguments": {}
-  }
+    "arguments": {},
+    "_meta": {
+      "progressToken": 2
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 2
 }
 ```
 
@@ -92,27 +100,36 @@ Send a POST request to `http://localhost:9091/mcp` with the following JSON body:
 
 ```bash
 curl -X POST http://localhost:9091/mcp \
+  -H "Accept: application/json, text/event-stream" \
   -H "Content-Type: application/json" \
   -d '{
-    "jsonrpc": "2.0",
     "method": "tools/call",
-    "id": "1",
     "params": {
       "name": "hello",
-      "arguments": {}
-    }
+      "arguments": {},
+      "_meta": {
+        "progressToken": 2
+      }
+    },
+    "jsonrpc": "2.0",
+    "id": 2
   }'
 ```
 
 ### Example: Using PowerShell
 
 ```powershell
-$body = '{"jsonrpc":"2.0","method":"tools/call","id":"1","params":{"name":"hello","arguments":{}}}'
+$body = '{"method":"tools/call","params":{"name":"hello","arguments":{},"_meta":{"progressToken":2}},"jsonrpc":"2.0","id":2}'
+
+$headers = @{
+    "Accept" = "application/json, text/event-stream"
+    "Content-Type" = "application/json"
+}
 
 Invoke-RestMethod -Uri "http://localhost:9091/mcp" `
     -Method Post `
     -Body $body `
-    -ContentType "application/json"
+    -Headers $headers
 ```
 
 ### Expected Response
@@ -136,12 +153,17 @@ Invoke-RestMethod -Uri "http://localhost:9091/mcp" `
 
 To see all available tools:
 
+**Request Headers:**
+- `Accept: application/json, text/event-stream`
+- `Content-Type: application/json`
+
+**Request Payload:**
 ```json
 {
-  "jsonrpc": "2.0",
   "method": "tools/list",
-  "id": "2",
-  "params": {}
+  "params": {},
+  "jsonrpc": "2.0",
+  "id": 2
 }
 ```
 
@@ -149,12 +171,13 @@ To see all available tools:
 
 ```bash
 curl -X POST http://localhost:9091/mcp \
+  -H "Accept: application/json, text/event-stream" \
   -H "Content-Type: application/json" \
   -d '{
-    "jsonrpc": "2.0",
     "method": "tools/list",
-    "id": "2",
-    "params": {}
+    "params": {},
+    "jsonrpc": "2.0",
+    "id": 2
   }'
 ```
 
@@ -193,7 +216,9 @@ server.port=9092
 ### 400 Bad Request Error
 - Ensure request body is valid JSON
 - Verify `Content-Type: application/json` header is set
+- Verify `Accept: application/json, text/event-stream` header is set
 - Check JSON-RPC format is correct
+- Ensure `_meta.progressToken` is included in params for tool calls
 - Use MCP Inspector for interactive testing: `npx @modelcontextprotocol/inspector`
 
 ## Testing
